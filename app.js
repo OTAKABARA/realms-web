@@ -77,6 +77,25 @@
 	for (var i = 0; i < 3; i++) setTimeout(drop, i * 400);
 	setInterval(drop, 1100);
 
+	// ---- live player count (replaces the panel's number when the server answers) ----
+	var onlineEl = document.getElementById('online');
+	var ipEl = document.querySelector('#copy .break-all');
+	if (onlineEl && ipEl) {
+		var host = ipEl.textContent.trim();
+		var refresh = function () {
+			fetch('https://api.mcsrvstat.us/3/' + host)
+				.then(function (r) { return r.json(); })
+				.then(function (d) {
+					if (d && d.online && d.players && typeof d.players.online === 'number') {
+						onlineEl.textContent = d.players.online;
+					}
+				})
+				.catch(function () {});
+		};
+		refresh();
+		setInterval(refresh, 60000);
+	}
+
 	// ---- soft particles ----
 	if (window.tsParticles) {
 		tsParticles.load('tsparticles', {
